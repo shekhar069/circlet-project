@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Circlet — Demo</title>
+</head>
+<body>
+  <h1>Circlet Demo</h1>
+  <p>This is a minimal demo. Use Postman or the UI below to interact:</p>
+
+  <h2>Register</h2>
+  <form id="registerForm">
+    <input placeholder="name" id="rname"/><input placeholder="email" id="remail"/><input placeholder="password" id="rpass" type="password"/>
+    <button>Register</button>
+  </form>
+
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input placeholder="email" id="lemail"/><input placeholder="password" id="lpass" type="password"/>
+    <button>Login</button>
+  </form>
+
+  <h2>Create Item</h2>
+  <form id="itemForm">
+    <input placeholder="title" id="ititle"/><input placeholder="description" id="idesc"/>
+    <button>Create</button>
+  </form>
+
+  <pre id="out"></pre>
+
+  <script>
+  const out = document.getElementById('out');
+
+  async function post(path, data, token){
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{}) },
+      body: JSON.stringify(data)
+    });
+    return res.json();
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const r = await post('/api/auth/register', {
+      name: document.getElementById('rname').value,
+      email: document.getElementById('remail').value,
+      password: document.getElementById('rpass').value,
+    });
+    out.textContent = JSON.stringify(r, null, 2);
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const r = await post('/api/auth/login', {
+      email: document.getElementById('lemail').value,
+      password: document.getElementById('lpass').value
+    });
+    window._tok = r.token;
+    out.textContent = JSON.stringify(r, null, 2);
+  });
+
+  document.getElementById('itemForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const res = await fetch('/api/items', {
+      method:'POST',
+      headers: {'Content-Type':'application/json', Authorization: 'Bearer '+(window._tok || '')},
+      body: JSON.stringify({ title: document.getElementById('ititle').value, description: document.getElementById('idesc').value })
+    });
+    out.textContent = JSON.stringify(await res.json(), null, 2);
+  });
+  </script>
+</body>
+</html>
